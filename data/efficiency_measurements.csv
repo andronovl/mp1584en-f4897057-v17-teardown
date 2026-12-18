@@ -1,0 +1,16 @@
+panel,series,unit,v_in_v,v_out_v,r_load_ohm,r_ser_ohm,v_ser_v,i_in_ma,i_out_ma,method,notes
+a,0.5A,Unit2,4.58,4.39,9.5,0.47,0.213,,,shunt_v,Dropout (D~98.5%); R_load=9.5+/-0.5 Ohm breadboard/contact
+a,0.5A,Unit2,8.71,4.96,9.5,0.47,0.148,,,shunt_v,High-duty PWM (D~57%)
+a,0.5A,Unit2,17.01,5.16,9.5,10.2,1.86,,,shunt_v,Mid-duty PWM (D~30%)
+a,0.5A,Unit2,23.32,5.14,9.5,10.2,1.37,,,shunt_v,Low-duty PWM (D~22%); high-voltage stress
+a,50mA,Unit1,11.32,4.736,100.0,50.0,,22.40,47.36,direct_i,Fixed 12.4k R_bot; 50 Ohm input shunt
+a,50mA,Unit2,18.20,5.04,100.4,100.8,1.56,,,shunt_v,Light-load HV sweep
+a,50mA,Unit2,19.71,5.03,100.4,100.8,1.45,,,shunt_v,Light-load HV sweep
+a,50mA,Unit2,21.36,5.03,100.4,100.8,1.35,,,shunt_v,Light-load HV sweep
+a,50mA,Unit2,22.45,5.04,100.4,20.0,0.26,,,shunt_v,20 Ohm shunt (+/-0.01 V LSB quantization)
+a,50mA,Unit2,23.54,5.05,100.4,100.8,1.23,,,shunt_v,Power bank + 19.76 V brick series stack
+a,90mA,Unit1,12.40,5.000,54.0,,,40.55,89.50,dmm_600mA,600 mA DMM shunt (~90% after meter burden)
+b,600mA_shunt,Unit1,12.40,5.000,54.0,,,40.55,89.50,dmm_600mA,600 mA DMM shunt
+b,600mA_shunt,Unit1,12.40,9.000,54.0,,,127.6,159.0,dmm_600mA,600 mA DMM shunt
+b,20A_shunt,Unit1,12.29,11.90,54.0,,,206.0,214.0,dmm_20A,20 A DMM shunt (+/-10 mA LSB)
+b,20A_shunt,Unit1,12.29,12.12,54.0,,,213.0,216.0,dmm_20A,Max trimpot stop (D~98.6%; 20 A DMM shunt)

@@ -1,0 +1,8 @@
+@'
+*-backups/
+~*.lck
+*.kicad_prl
+__pycache__/
+.DS_Store
+Thumbs.db
+'@ | Set-Content -Encoding UTF8 .gitignore
