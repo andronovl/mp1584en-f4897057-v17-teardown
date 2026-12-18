@@ -1,3 +1,5 @@
+[← All Projects (`andronovl.github.io`)](https://andronovl.github.io/)
+
 # Teardown & Bench Characterization: Remarked "MP1584EN" (`V17` / `F4897057`) Mini Buck Module
 
 A hardware teardown, backlit PCB trace audit, reverse-engineered schematic, and bench characterization of a widely circulated Amazon/AliExpress `22 × 17 × 4 mm` green **"MP1584EN"** step-down converter module (`PCB rev: V17`, IC laser-marked `MP1584EN / F4897057 / MPSF50`).
@@ -53,13 +55,12 @@ Using standard **counter-clockwise SOIC-8 numbering** from the white Pin-1 index
 
 ### Notes on the Die & Repurposed `SS34`
 * **`SS34` Wiring:** Confirmed by DMM continuity: **Anode → `GND` (`IN−`)**, **Cathode → `IN+` (`Pin 2`)**. It is *not* connected to the `4R7` switch node; it acts solely as an input reverse-polarity crowbar diode and sits idle in normal forward operation.
-* **Unidentified Synchronous Controller (`RY3834` Pinout Match):** The pinout (`1:BST`, `2:VIN`, `3:SW`, `4:GND`, `5:FB @ 0.925 V`, `6:NC`, `7:EN`, `8:NC`), synchronous internal low-side MOSFET, internal compensation/soft-start, and PFM-to-`~500 kHz` PWM behavior closely match the **`RY3834`** (`ESOP-8`, `3 A`, `500 kHz`, `V_FB = 0.925 V`). However, because this module operated cleanly under active `2.78 W` switching at **`23.32 V`** and no-load at **`24.75 V`** (and third-party reports note `28 V` survival), the actual silicon is likely either a **`24–28 V`-rated sibling die** sharing the same pinout or a die with substantial breakdown headroom above `RY3834`'s `18 V` operating / `21 V` abs max rating. True destructive $V_{\text{IN(max)}}$ and onboard `C_in` voltage rating remain untested.
+* **Unidentified Synchronous Controller (`RY3834` Pinout Match):** The pinout (`1:BST`, `2:VIN`, `3:SW`, `4:GND`, `5:FB @ 0.925 V`, `6:NC`, `7:EN`, `8:NC`), synchronous internal low-side MOSFET, internal compensation/soft-start, and PFM-to-`~500 kHz` PWM behavior closely match the **`RY3834`** (`ESOP-8`, `3 A`, `500 kHz`, `V_FB = 0.925 V`). However, because this module operated cleanly under active `2.78 W` switching at **`23.32 V`** and no-load at **`24.75 V`** (and third-party reports note `28 V` survival), the actual silicon is likely either a **`24–28 V`-rated sibling die** sharing the same pinout or a die with substantial breakdown headroom above `RY3834`'s `18 V` operating / `21 V` abs max rating. True destructive V<sub>IN(max)</sub> and onboard `C_in` voltage rating remain untested.
 
 ### Feedback Divider Values
 * **`R_top` (`513`):** `51.0 kΩ` nominal (**`51.29 kΩ`** effective measured on Unit #1), paralleled with a small feedforward capacitor (`C_ff`).
 * **`R_bot` (trimpot):** Connected between `Pin 5 (FB)` and `GND`.
-* **Transfer Function:**
-  $$V_{\text{OUT}} = V_{\text{FB}}\left(1 + \frac{R_{\text{top}}}{R_{\text{bot}}}\right), \quad V_{\text{FB}} = 0.922\,\text{V}\text{ (measured on pins)}$$
+* **Transfer Function:** **V<sub>OUT</sub> = V<sub>FB</sub> × (1 + R<sub>top</sub> / R<sub>bot</sub>)**, where **V<sub>FB</sub> = 0.922 V** *(measured on pins)*
 
 ---
 
@@ -73,9 +74,9 @@ Using standard **counter-clockwise SOIC-8 numbering** from the white Pin-1 index
 * **Tested Current Range & High-Current Caveat:** All bench tests were performed at low-to-moderate loads (**up to `~0.54 A` / `2.8 W`**), where the module ran cool with clean regulation and low dropout. Higher currents (`1–3 A` advertised rating) were **not** tested; given the compact `22 × 17 mm` PCB, small `4R7` inductor, and `4.19 µF` effective output capacitance, higher loads are likely to exhibit higher output ripple, significant heating, steeper voltage droop/dropout, and inductor saturation.
 * **Test Setup & Measurement Uncertainty:** Measurements span **two units from the same `V17 / F4897057` batch** (Unit #1 soldered with the 5-pin `FB` mod; Unit #2 stock trimpot on unsoldered pressure-fit breadboard pins). Breadboard/contact resistance (`~0.5 Ω` on the `9.5 Ω` load), shunt/resistor tolerance, and DMM LSB quantization (`±10 mA` on the `20 A` shunt) dominate over DMM voltage precision. Plotted error bars show the **uncapped RSS of maximum systematic/quantization bounds** (`≈ ±1.73σ` GUM Type B).
 
-### 3.2 UVLO & No-Load Quiescent Current ($I_Q$) Summary (`1.5–24.75 V`)
+### 3.2 UVLO & No-Load Quiescent Current (I<sub>Q</sub>) Summary (`1.5–24.75 V`)
 
-| $V_{\text{in}}$ | Load State | $V_{\text{out}}$ | $I_{\text{in}}$ | Standby Power | Controller State |
+| V<sub>in</sub> | Load State | V<sub>out</sub> | I<sub>in</sub> | Standby Power | Controller State |
 | :---: | :--- | :---: | :---: | :---: | :--- |
 | **`1.5–3.0 V`** | Loaded | `0.00 V` | — | — | **UVLO OFF** |
 | **`2.85 V`** | No load (`4.8 V` trim) | `< 0.2 V` | **`130 µA`** | `0.37 mW` | **UVLO OFF** (internal bias only) |
@@ -98,25 +99,27 @@ Rising UVLO is cleanly bracketed in **`4.25 V < V_UVLO(rise) ≤ 4.58 V`**, and 
 
 | Parameter | `R_load = 100 Ω` (`47.8 mA`) | `R_load = 10 Ω` (`455 mA`) | Engineering Takeaway |
 | :--- | :---: | :---: | :--- |
-| $V_{\text{in}} \to V_{\text{out}}$ | `12.44 V → 4.78 V` | `12.39 V → 4.55 V` | Clean regulation |
-| **Switching Frequency ($f_{\text{sw}}$)** | **`90.9 kHz`** (`T = 11.01 µs`) | **`325.1 kHz`** (`T = 3.08 µs`) | True PFM/DCM frequency scaling (approaches `~500 kHz` CCM above `~0.6–0.7 A`) |
-| **High-Side On-Time ($t_{\text{on}}$)** | **`495 ns`** (`I_pk = 0.81 A`) | **`816 ns`** (`I_pk = 1.36 A`) | Jitter-free pulses (`< 15 ns` spread) |
-| **Low-Side Sync Conduction ($t_{\text{LS}}$)** | **`800 ns`** *(theory: `793 ns`)* | **`1357 ns`** *(theory: `1406 ns`)* | `< 1–3.5%` match to ideal DCM $t_{\text{LS}} = t_{\text{on}}(V_{\text{in}}-V_{\text{out}})/V_{\text{out}}$ |
-| **Low-Side `SW` Valley Voltage** | **`+0.08 V`** | **`−0.08 V`** | **Direct proof of synchronous internal LS MOSFET** (`~0 V`, *not* `−0.4 V` Schottky; $R_{\text{DS(on),LS}} \approx 100\,\text{m}\Omega$) |
-| **DCM Inductor Ringing** | `5.49 MHz` around `4.78 V` | `~5.5 MHz` around `4.55 V` | Clean zero-current turn-off ringing ($C_{\text{sw}} \approx 179\,\text{pF}$ with `4.7 µH`) |
+| V<sub>in</sub> → V<sub>out</sub> | `12.44 V → 4.78 V` | `12.39 V → 4.55 V` | Clean regulation |
+| **Switching Frequency (f<sub>sw</sub>)** | **`90.9 kHz`** (`T = 11.01 µs`) | **`325.1 kHz`** (`T = 3.08 µs`) | True PFM/DCM frequency scaling (approaches `~500 kHz` CCM above `~0.6–0.7 A`) |
+| **High-Side On-Time (t<sub>on</sub>)** | **`495 ns`** (`I_pk = 0.81 A`) | **`816 ns`** (`I_pk = 1.36 A`) | Jitter-free pulses (`< 15 ns` spread) |
+| **Low-Side Sync Conduction (t<sub>LS</sub>)** | **`800 ns`** *(theory: `793 ns`)* | **`1357 ns`** *(theory: `1406 ns`)* | `< 1–3.5%` match to ideal DCM `t_LS = t_on × (V_in − V_out) / V_out` |
+| **Low-Side `SW` Valley Voltage** | **`+0.08 V`** | **`−0.08 V`** | **Direct proof of synchronous internal LS MOSFET** (`~0 V`, *not* `−0.4 V` Schottky; R<sub>DS(on),LS</sub> ≈ `100 mΩ`) |
+| **DCM Inductor Ringing** | `5.49 MHz` around `4.78 V` | `~5.5 MHz` around `4.55 V` | Clean zero-current turn-off ringing (C<sub>sw</sub> ≈ `179 pF` with `4.7 µH`) |
 | **Output Ripple (`AC V_out`)** | **`127 mVpp`** (`33.1 mVrms`) | **`166 mVpp`** (`51.8 mVrms`) | Periodic, zero sub-harmonic instability |
 
 ### Why Raw Ripple Is `127–166 mVpp` (Not `< 30 mV`)
 From the linear PFM discharge slope between pulses at `100 Ω` (`-11.42 mV/µs` at `47.8 mA`), the effective DC-biased output capacitance of the stock onboard MLCC is only:
-$$C_{\text{out,eff}}(4.78\,\text{V}) = \frac{47.8\,\text{mA}}{11.42\,\text{mV}/\mu\text{s}} = \mathbf{4.19\,\mu\text{F}}$$
+
+<p align="center"><strong>C<sub>out,eff</sub>(4.78 V) = 47.8 mA / (11.42 mV/µs) = 4.19 µF</strong></p>
+
 Adding an external `22–100 µF` low-ESR capacitor across `OUT+` / `GND` drops the output ripple well below `20–30 mVpp`.
 
 ---
 
 ## 5. Dropout, Quirks & Mechanical Notes
 
-* **Maximum Duty Cycle ($D_{\max}$):** **`98.55%`** (`12.26 V / 12.44 V` unloaded), vs. `~90–93%` on a genuine `MP1584EN`.
-* **Pass-Path Resistance ($R_{\text{DS(on)}} + R_{\text{DCR}}$):** **`~0.22 Ω`** at `12 V` (`~0.27 Ω` at `4.58 V` gate drive), verified at **`190 mV` dropout @ `4.58 V` in / `462 mA` out** (vs. `450–600 mV` on a genuine `MP1584EN`).
+* **Maximum Duty Cycle (D<sub>max</sub>):** **`98.55%`** (`12.26 V / 12.44 V` unloaded), vs. `~90–93%` on a genuine `MP1584EN`.
+* **Pass-Path Resistance (R<sub>DS(on)</sub> + R<sub>DCR</sub>):** **`~0.22 Ω`** at `12 V` (`~0.27 Ω` at `4.58 V` gate drive), verified at **`190 mV` dropout @ `4.58 V` in / `462 mA` out** (vs. `450–600 mV` on a genuine `MP1584EN`).
 * **Unloaded Open-`R_bot` Creep:** Removing the trimpot (`R_bot = ∞`) removes the normal `~75 µA` feedback-divider bleed. With only a `10 MΩ` DMM (`0.5 µA`) on `OUT+`, high-side switch leakage / refresh pulses slowly charge `C_out` past `5 V`. Adding a `100 Ω` load (or a `1 kΩ` bleed resistor) immediately clamps `V_out` cleanly to **`0.922 V`** (fail-low).
 * **Non-`2.54 mm` Across-Board Hole Pitch:** Each corner pair (`IN+`/`IN+`, `OUT+`/`OUT+`, etc.) is spaced at `2.54 mm`, but the across-board X/Y distance between opposite corners is metric (`19 mm × 13.5 mm`). Use individual header pins rather than rigid dual-row headers when mounting on `2.54 mm` perfboard.
 
